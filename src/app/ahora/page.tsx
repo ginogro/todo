@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { listGlobalTasks } from "@/queries";
-import { Card, CardHeader, EmptyState, TaskStatusPill, Muted } from "@/components/ui";
-import { TASK_STATUS_LABELS } from "@/domain/constants";
+import { listActiveProjectOptions, listGlobalTasks } from "@/queries";
+import { Card, EmptyState, TaskStatusPill, Muted } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -32,8 +31,18 @@ function TaskLine({
   );
 }
 
-export default async function AhoraPage() {
-  const tasks = await listGlobalTasks({});
+export default async function AhoraPage({
+  searchParams,
+}: {
+  searchParams: { proyecto?: string };
+}) {
+  const projects = await listActiveProjectOptions();
+  const selectedProjectId = projects.some(
+    (project) => project.id === searchParams.proyecto
+  )
+    ? searchParams.proyecto
+    : undefined;
+  const tasks = await listGlobalTasks({ projectId: selectedProjectId });
 
   const byStatus = (status: string) => tasks.filter((t) => t.status === status);
   const enDesarrollo = byStatus("en_desarrollo");
@@ -52,6 +61,36 @@ export default async function AhoraPage() {
           </p>
         </div>
       </div>
+
+      <nav className="project-filter" aria-label="Filtrar tareas por proyecto">
+        <span className="project-filter-label">Proyecto</span>
+        <div className="project-filter-options">
+          <Link
+            href="/ahora"
+            className={`project-filter-option${
+              !selectedProjectId ? " project-filter-option-active" : ""
+            }`}
+            aria-current={!selectedProjectId ? "page" : undefined}
+          >
+            Todos
+          </Link>
+          {projects.map((project) => {
+            const isSelected = project.id === selectedProjectId;
+            return (
+              <Link
+                key={project.id}
+                href={`/ahora?proyecto=${encodeURIComponent(project.id)}`}
+                className={`project-filter-option${
+                  isSelected ? " project-filter-option-active" : ""
+                }`}
+                aria-current={isSelected ? "page" : undefined}
+              >
+                {project.name}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
 
       <section className="section-block">
         <h2 className="group-label">En desarrollo</h2>

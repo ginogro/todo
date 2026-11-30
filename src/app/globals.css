@@ -663,6 +663,68 @@ select.select {
   gap: 6px;
 }
 
+.project-filter {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.project-filter-label {
+  padding-top: 7px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.project-filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.project-filter-option {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.project-filter-option:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  text-decoration: none;
+}
+
+.project-filter-option-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
+}
+
+.project-filter-option-active:hover {
+  background: var(--accent);
+  color: white;
+}
+
+@media (max-width: 600px) {
+  .project-filter {
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .project-filter-label {
+    padding-top: 0;
+  }
+}
+
 .empty-state {
   color: var(--text-soft);
   padding: 14px;

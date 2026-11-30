@@ -33,6 +33,14 @@ export async function getProject(projectId: string) {
   return prisma.project.findUnique({ where: { id: projectId } });
 }
 
+export async function listActiveProjectOptions() {
+  return prisma.project.findMany({
+    where: { archivedAt: null },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, name: true },
+  });
+}
+
 export async function listGroups(projectId: string, includeArchived = false) {
   return prisma.group.findMany({
     where: { projectId, ...(includeArchived ? {} : { archivedAt: null }) },
@@ -182,11 +190,19 @@ export type FlatTask = Awaited<ReturnType<typeof listGlobalTasks>>[number];
 export async function listGlobalTasks(filter: {
   statuses?: string[];
   focusOnly?: boolean;
+  projectId?: string;
 }) {
   return prisma.task.findMany({
     where: {
       archivedAt: null,
-      checklist: { archivedAt: null, group: { archivedAt: null, project: { archivedAt: null } } },
+      checklist: {
+        archivedAt: null,
+        group: {
+          archivedAt: null,
+          project: { archivedAt: null },
+          ...(filter.projectId ? { projectId: filter.projectId } : {}),
+        },
+      },
       ...(filter.statuses ? { status: { in: filter.statuses } } : {}),
       ...(filter.focusOnly ? { isFocus: true } : {}),
     },
