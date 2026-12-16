@@ -219,6 +219,49 @@ export async function listGlobalTasks(filter: {
   });
 }
 
+/* ---------- Mapa de tareas (tablero 2D y mapa 3D) ---------- */
+
+export async function listMapData(projectId?: string) {
+  const projects = await prisma.project.findMany({
+    where: { archivedAt: null, ...(projectId ? { id: projectId } : {}) },
+    orderBy: { createdAt: "asc" },
+    include: {
+      groups: {
+        where: { archivedAt: null },
+        orderBy: { sortOrder: "asc" },
+        include: {
+          checklists: {
+            where: { archivedAt: null },
+            orderBy: { sortOrder: "asc" },
+            include: {
+              tasks: {
+                where: { archivedAt: null },
+                orderBy: { sortOrder: "asc" },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  const taskIds = projects.flatMap((p) =>
+    p.groups.flatMap((g) => g.checklists.flatMap((c) => c.tasks.map((t) => t.id)))
+  );
+  const taskIdSet = new Set(taskIds);
+  const rawDeps = taskIds.length
+    ? await prisma.taskDependency.findMany({
+        where: { taskId: { in: taskIds } },
+        select: { taskId: true, dependsOnTaskId: true },
+      })
+    : [];
+  const deps = rawDeps.filter(
+    (d) => taskIdSet.has(d.taskId) && taskIdSet.has(d.dependsOnTaskId)
+  );
+
+  return { projects, deps };
+}
+
 /* ---------- Búsqueda global ---------- */
 
 export async function searchAll(query: string) {

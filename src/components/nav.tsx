@@ -8,6 +8,8 @@ const LINKS = [
   { href: "/proyectos", label: "Proyectos" },
   { href: "/ahora", label: "Qué hago ahora" },
   { href: "/foco", label: "Mi foco" },
+  { href: "/mapa", label: "Mapa de tareas" },
+  { href: "/mapa-3d", label: "Mapa 3D" },
   { href: "/inbox", label: "Inbox" },
 ];
 
@@ -42,9 +44,7 @@ export function SideNav() {
       <nav className="sidenav-links">
         {LINKS.map((link) => {
           const active =
-            link.href === "/proyectos"
-              ? pathname === "/proyectos" || pathname.startsWith("/proyectos/")
-              : pathname.startsWith(link.href);
+            pathname === link.href || pathname.startsWith(`${link.href}/`);
           return (
             <Link
               key={link.href}
